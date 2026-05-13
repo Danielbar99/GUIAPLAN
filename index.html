@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unidad 6 – Impacto Social</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0f0f1a;color:#e0e0f0;min-height:100vh}
+.screen{display:none;min-height:100vh;padding:24px}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#home{background:linear-gradient(135deg,#0f0f1a 0%,#1a1a3e 100%);text-align:center}
+.title-badge{background:#2a2a5e;border:1px solid #5555cc;border-radius:8px;padding:6px 16px;font-size:12px;color:#8888ff;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;display:inline-block}
+.main-title{font-size:2.4rem;font-weight:800;background:linear-gradient(90deg,#6666ff,#aa44ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.subtitle{color:#8888aa;font-size:1rem;margin-bottom:40px}
+.module-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:600px;width:100%;margin-bottom:32px}
+.module-card{background:#1a1a35;border:1px solid #3333aa;border-radius:12px;padding:16px;text-align:left;cursor:pointer;transition:all 0.2s}
+.module-card:hover{border-color:#6666ff;background:#22225a;transform:translateY(-2px)}
+.module-card .num{font-size:11px;color:#6666ff;font-weight:700;letter-spacing:1px;margin-bottom:6px}
+.module-card .name{font-size:13px;color:#ccccee;font-weight:600}
+.module-card .count{font-size:11px;color:#5555aa;margin-top:4px}
+.start-btn{background:linear-gradient(90deg,#5555ff,#aa33ff);border:none;color:white;padding:16px 48px;border-radius:50px;font-size:1.1rem;font-weight:700;cursor:pointer;transition:opacity 0.2s}
+.start-btn:hover{opacity:0.85}
+#theory{background:#0f0f1a;max-width:780px;margin:0 auto;align-items:flex-start;justify-content:flex-start;padding-top:32px}
+.theory-nav{display:flex;align-items:center;gap:12px;margin-bottom:24px;width:100%}
+.back-btn{background:#1a1a35;border:1px solid #3333aa;color:#8888ff;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px}
+.theory-title{font-size:1.5rem;font-weight:700;color:#9988ff}
+.theory-section{background:#141430;border:1px solid #2a2a55;border-radius:14px;padding:20px 24px;margin-bottom:16px;width:100%}
+.theory-section h3{color:#7777ff;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.theory-section p{color:#bbbbdd;font-size:14px;line-height:1.7;margin-bottom:10px}
+.theory-section p:last-child{margin-bottom:0}
+.highlight-box{background:#1e1e45;border-left:3px solid #6666ff;padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0}
+.highlight-box p{color:#ccccff;font-size:13px}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tag{background:#222255;border:1px solid #4444aa;border-radius:20px;padding:4px 12px;font-size:12px;color:#9999ee}
+.tag.green{background:#152515;border-color:#336633;color:#66cc66}
+.tag.red{background:#251515;border-color:#663333;color:#cc6666}
+.tag.amber{background:#252015;border-color:#665533;color:#ccaa66}
+.quiz-launch{background:linear-gradient(90deg,#5555ff,#aa33ff);border:none;color:white;padding:14px 36px;border-radius:50px;font-size:1rem;font-weight:700;cursor:pointer;margin:20px auto 0;display:block}
+#quiz{background:#0f0f1a;max-width:720px;margin:0 auto}
+.quiz-header{width:100%;margin-bottom:20px}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.quiz-topic{font-size:12px;color:#6666ff;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.quiz-score{font-size:13px;color:#8888aa}
+.progress-bar{width:100%;height:4px;background:#1a1a35;border-radius:2px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#5555ff,#aa33ff);border-radius:2px;transition:width 0.4s}
+.question-card{background:#141430;border:1px solid #2a2a55;border-radius:16px;padding:28px;width:100%;margin-bottom:16px}
+.q-num{font-size:11px;color:#5555aa;margin-bottom:10px}
+.q-text{font-size:1.05rem;color:#e0e0ff;line-height:1.6;font-weight:500}
+.options-grid{display:flex;flex-direction:column;gap:10px;width:100%}
+.option-btn{background:#1a1a35;border:1.5px solid #2a2a55;border-radius:10px;padding:14px 18px;color:#ccccee;font-size:14px;text-align:left;cursor:pointer;transition:all 0.15s}
+.option-btn:hover:not(:disabled){border-color:#5555cc;background:#22225a}
+.option-btn.correct{border-color:#33cc55;background:#152515;color:#66ee88}
+.option-btn.wrong{border-color:#cc3333;background:#251515;color:#ee6666}
+.option-btn:disabled{cursor:default}
+.feedback-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:999;background:rgba(0,0,0,0.88);flex-direction:column;gap:0;padding:20px}
+.feedback-overlay.show{display:flex}
+.feedback-img{width:240px;max-width:80vw;border-radius:16px;border:3px solid #ffffff22;animation:pop 0.35s cubic-bezier(0.2,1.5,0.5,1)}
+.feedback-text{font-size:1.6rem;font-weight:900;margin-top:14px;text-shadow:0 0 30px currentColor;animation:pop 0.35s cubic-bezier(0.2,1.5,0.5,1) 0.05s both;text-align:center}
+.feedback-text.good{color:#44ff88}
+.feedback-text.bad{color:#ff4444}
+.feedback-explain{background:#141430;border:1px solid #2a2a55;border-radius:10px;padding:14px 20px;margin-top:14px;max-width:440px;font-size:13px;color:#bbbbdd;line-height:1.6;text-align:center}
+@keyframes pop{from{transform:scale(0.6);opacity:0}to{transform:scale(1);opacity:1}}
+.next-btn{background:linear-gradient(90deg,#5555ff,#aa33ff);border:none;color:white;padding:12px 32px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;margin-top:16px}
+#results{background:#0f0f1a;text-align:center}
+.result-emoji{font-size:4rem;margin-bottom:16px}
+.result-title{font-size:2rem;font-weight:800;color:#9988ff;margin-bottom:8px}
+.result-sub{color:#8888aa;margin-bottom:32px}
+.score-circle{width:140px;height:140px;border-radius:50%;border:4px solid #6666ff;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 32px}
+.score-big{font-size:2.8rem;font-weight:900;color:#9988ff;line-height:1}
+.score-label{font-size:12px;color:#5555aa}
+.results-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.res-btn{padding:12px 28px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer}
+.res-btn.primary{background:linear-gradient(90deg,#5555ff,#aa33ff);border:none;color:white}
+.res-btn.secondary{background:transparent;border:1.5px solid #3333aa;color:#8888ff}
+</style>
+</head>
+<body>
+
+<div id="home" class="screen active">
+  <div class="title-badge">IGE · TecNM Mexicali</div>
+  <div class="main-title">Unidad 6</div>
+  <p class="subtitle">Impacto Social de Proyectos · Modo Interactivo</p>
+  <div class="module-grid">
+    <div class="module-card" onclick="showTheory(0)">
+      <div class="num">MÓDULO 01</div>
+      <div class="name">¿Qué es el impacto social?</div>
+      <div class="count">Definición · Tipos · Ejemplos</div>
+    </div>
+    <div class="module-card" onclick="showTheory(1)">
+      <div class="num">MÓDULO 02</div>
+      <div class="name">Cómo medirlo</div>
+      <div class="count">Metodología · Inputs / Outputs</div>
+    </div>
+    <div class="module-card" onclick="showTheory(2)">
+      <div class="num">MÓDULO 03</div>
+      <div class="name">Empleos directos e indirectos</div>
+      <div class="count">Definición · Sectores · Economía</div>
+    </div>
+    <div class="module-card" onclick="showTheory(3)">
+      <div class="num">MÓDULO 04</div>
+      <div class="name">Impacto positivo vs negativo</div>
+      <div class="count">Criterios · Agentes del cambio</div>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startFullQuiz()">⚡ Iniciar Quiz Completo</button>
+</div>
+
+<div id="theory" class="screen">
+  <div class="theory-nav" style="width:100%;max-width:720px;">
+    <button class="back-btn" onclick="goHome()">← Inicio</button>
+    <div class="theory-title" id="theory-title"></div>
+  </div>
+  <div id="theory-content" style="width:100%;max-width:720px;"></div>
+  <button class="quiz-launch" onclick="startModuleQuiz()">Practicar este módulo →</button>
+</div>
+
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-meta">
+      <span class="quiz-topic" id="quiz-topic"></span>
+      <span class="quiz-score" id="quiz-score-display">0 correctas</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+  <div class="options-grid" id="options-grid"></div>
+</div>
+
+<div id="results" class="screen">
+  <div class="result-emoji" id="result-emoji"></div>
+  <div class="result-title" id="result-title"></div>
+  <div class="result-sub" id="result-sub"></div>
+  <div class="score-circle">
+    <div class="score-big" id="score-big"></div>
+    <div class="score-label">correctas</div>
+  </div>
+  <div class="results-actions">
+    <button class="res-btn primary" onclick="startFullQuiz()">Reintentar</button>
+    <button class="res-btn secondary" onclick="goHome()">Inicio</button>
+  </div>
+</div>
+
+<div class="feedback-overlay" id="feedback">
+  <img class="feedback-img" id="feedback-img" alt="oso">
+  <div class="feedback-text" id="feedback-text"></div>
+  <div class="feedback-explain" id="feedback-explain"></div>
+  <button class="next-btn" onclick="nextQuestion()">Continuar →</button>
+</div>
+
+<script>
+const BEAR = 'data:image/jpeg;base64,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';
+
+const modules = [
+  {
+    title:"¿Qué es el impacto social?",
+    content:`
+      <div class="theory-section">
+        <h3>Definición fundamental</h3>
+        <p>El impacto social de un proyecto es la <strong>magnitud cualitativa y cuantitativa</strong> de los cambios que un proyecto efectúa en la sociedad. No es solo si algo "mejoró" — es poder medir y demostrar ese cambio con datos.</p>
+        <div class="highlight-box"><p>📌 Todo proyecto tiene impacto social, lo planee o no. La diferencia está en si lo mides, lo controlas o simplemente lo ignoras.</p></div>
+        <p>El impacto puede afectar directamente a personas o al entorno donde viven: su economía, salud, educación, cultura o calidad de vida.</p>
+      </div>
+      <div class="theory-section">
+        <h3>Ejemplo práctico</h3>
+        <p>Una empresa lleva internet gratis a una comunidad rural. Los efectos medibles fueron:</p>
+        <div class="tag-row">
+          <span class="tag green">📚 Educación: acceso a clases virtuales</span>
+          <span class="tag green">🌍 Cultura: visión más global</span>
+          <span class="tag amber">❤️ Salud: cambios disparejos</span>
+          <span class="tag green">💬 Comunicación: transformada</span>
+        </div>
+        <p style="margin-top:12px;">Nota crítica: estos resultados requieren meses de investigación — no son suposiciones inmediatas.</p>
+      </div>
+      <div class="theory-section">
+        <h3>Impacto positivo vs negativo</h3>
+        <p>El impacto <strong>positivo</strong> cumple: tiene misión propositiva, respeta la ley, mejora condiciones de vida, es aceptado por la comunidad.</p>
+        <p>El impacto <strong>negativo</strong> genera: empobrecimiento, daños medioambientales, rechazo público, gasto sin retribución.</p>
+        <div class="tag-row">
+          <span class="tag red">🏭 Fábrica que viola leyes ambientales</span>
+          <span class="tag red">💰 Evasión de impuestos</span>
+          <span class="tag red">🤝 Propiciar la corrupción</span>
+        </div>
+      </div>`,
+    questions:[
+      {q:"¿Qué mide el impacto social de un proyecto?",opts:["Solo las ganancias económicas","La magnitud cualitativa y cuantitativa de cambios en la sociedad","El número de empleados del proyecto","La duración del proyecto"],ans:1,exp:"El impacto social mide cambios cualitativos (tipo) y cuantitativos (tamaño) en la sociedad — no solo dinero o tiempo."},
+      {q:"Una empresa dona wifi a una colonia y tres meses después afirma que 'la educación mejoró enormemente'. ¿Qué falla?",opts:["Nada, si lo dicen es verdad","Falta comparar con indicadores base medibles anteriores al proyecto","El wifi no sirve para educación","Solo aplica si la empresa es pública"],ans:1,exp:"Sin indicadores previos (¿cuántos estudiantes había antes? ¿qué resultados tenían?) es imposible medir el cambio. Es opinión, no dato."},
+      {q:"¿Cuál es un ejemplo de impacto social NEGATIVO?",opts:["Dar talleres gratuitos a jóvenes vulnerables","Construir en zonas no autorizadas violando reglamentos","Participar en organizaciones civiles","Crear becas para estudiantes de alto rendimiento"],ans:1,exp:"Construir en zonas no autorizadas viola la ley, daña el entorno y afecta la calidad de vida — impacto negativo clásico."},
+      {q:"El impacto social de un proyecto puede ser...",opts:["Solo sobre personas directamente involucradas","Solo económico","Sobre personas Y sobre el entorno donde viven","Solo medible en dinero"],ans:2,exp:"El impacto puede afectar personas directamente, pero también al entorno: ecosistemas, cultura, infraestructura, valores comunitarios."},
+      {q:"¿Qué característica NO define un impacto social positivo?",opts:["Se orienta al progreso de los derechos humanos","Se realiza conforme a un código de valores","Genera las máximas ganancias posibles","Es valorado y aceptado por la comunidad"],ans:2,exp:"El impacto positivo no se define por ganancias. Se define por mejora de condiciones humanas, ética y aceptación comunitaria."}
+    ]
+  },
+  {
+    title:"Cómo medir el impacto social",
+    content:`
+      <div class="theory-section">
+        <h3>¿Por qué medir?</h3>
+        <p>Medir no es opcional. Es la única forma de saber si el proyecto cumplió objetivos, si los recursos se usaron bien, y detectar errores o áreas de mejora. Sin medición, cualquier afirmación de éxito es pura narrativa.</p>
+        <div class="highlight-box"><p>⚠️ Si los datos están incompletos o incorrectos, la evaluación estará sesgada — y todas las decisiones basadas en ella también.</p></div>
+      </div>
+      <div class="theory-section">
+        <h3>Modelo Inputs → Outputs → Outcomes</h3>
+        <p><strong>Inputs:</strong> recursos que entran — dinero, personas, equipamiento, tiempo.</p>
+        <p><strong>Outputs:</strong> lo que se produjo — número de becas entregadas, personas atendidas.</p>
+        <p><strong>Outcomes:</strong> resultados reales y medibles — % de graduados, cambio en calidad de vida.</p>
+        <div class="highlight-box"><p>📌 Ejemplo: Becas · Input: $500k + 3 gestores · Output: 45 becas · Outcome: 38 graduados (84%), 15 empleados en su área.</p></div>
+      </div>
+      <div class="theory-section">
+        <h3>Proceso de medición (5 pasos)</h3>
+        <p><strong>1.</strong> Definir objetivos claros → guían todo el proceso.</p>
+        <p><strong>2.</strong> Identificar población beneficiada y stakeholders.</p>
+        <p><strong>3.</strong> Verificar calidad de los datos estadísticos disponibles.</p>
+        <p><strong>4.</strong> Elegir metodología adecuada al tipo de proyecto.</p>
+        <p><strong>5.</strong> Establecer indicadores medibles — no muchos, los precisos.</p>
+      </div>`,
+    questions:[
+      {q:"¿Qué son los 'outcomes' en la medición de impacto?",opts:["Los recursos invertidos en el proyecto","Los productos o servicios entregados directamente","Los resultados medibles de largo plazo en la población","El presupuesto aprobado"],ans:2,exp:"Outcomes = resultados reales que persisten después del proyecto. No qué entregaste (output), sino qué cambió por haberlo entregado."},
+      {q:"Un proyecto entregó 100 despensas en una colonia. ¿Esto es input, output u outcome?",opts:["Input — son recursos que se invierten","Output — es lo producido/entregado directamente","Outcome — es el resultado final","Ninguno de los anteriores"],ans:1,exp:"Las 100 despensas son lo que el proyecto entregó directamente = output. El outcome sería si bajó la desnutrición 3 meses después."},
+      {q:"¿Por qué es crítico verificar la calidad de los datos?",opts:["Por requisito burocrático únicamente","Porque datos incorrectos generan análisis sesgados y decisiones erróneas","Para cumplir con el jefe","Solo si el proyecto es gubernamental"],ans:1,exp:"Basura entra, basura sale. Si los datos son malos, todo el análisis es inútil — y puede llevar a decisiones que dañan en vez de mejorar."},
+      {q:"¿Cuál es el PRIMER paso para medir el impacto social?",opts:["Comprar software especializado","Recolectar todos los datos posibles","Tener claros los objetivos del proyecto","Contratar consultores externos"],ans:2,exp:"Los objetivos son la brújula. Sin saber qué querías lograr, no puedes evaluar si lo lograste. Todo lo demás viene después."},
+      {q:"¿Qué información permite conocer la medición del impacto?",opts:["Solo el retorno económico","Relación costo-beneficio, coherencia con objetivos, cambios en la población y áreas de mejora","Solo si el proyecto terminó a tiempo","El número de reuniones realizadas"],ans:1,exp:"La medición revela múltiples dimensiones: eficiencia, coherencia, efectividad y aprendizaje para mejoras futuras."}
+    ]
+  },
+  {
+    title:"Empleos directos e indirectos",
+    content:`
+      <div class="theory-section">
+        <h3>Empleo directo</h3>
+        <p>Son los puestos creados <strong>inmediatamente</strong> por la actividad económica central del proyecto.</p>
+        <div class="tag-row">
+          <span class="tag green">🏭 Obrero en planta de producción</span>
+          <span class="tag green">💼 Vendedor de la empresa</span>
+          <span class="tag green">👨‍💻 Desarrollador de software</span>
+        </div>
+      </div>
+      <div class="theory-section">
+        <h3>Empleo indirecto</h3>
+        <p>Surgen como <strong>consecuencia</strong> de los empleos directos — en empresas proveedoras, transporte, mantenimiento. No los crea el proyecto directamente; los activa el movimiento económico que provoca.</p>
+        <div class="tag-row">
+          <span class="tag amber">🚛 Transportista de materias primas</span>
+          <span class="tag amber">🧹 Empresa de limpieza del edificio</span>
+          <span class="tag amber">🔧 Proveedor de piezas</span>
+        </div>
+        <div class="highlight-box"><p>📌 Cada empleo directo activa varios indirectos en la cadena de suministro — efecto multiplicador.</p></div>
+      </div>
+      <div class="theory-section">
+        <h3>Impacto económico en la comunidad</h3>
+        <p>Los empleos directos generan <strong>poder adquisitivo</strong> que la gente gasta localmente → beneficia pequeños negocios → que contratan más → ciclo positivo.</p>
+        <p>Los indirectos son cruciales para infraestructura: construcción, transporte y logística mejoran conectividad regional.</p>
+      </div>`,
+    questions:[
+      {q:"Una constructora edifica un centro comercial. Los trabajadores que colocan tabiques son empleo...",opts:["Indirecto, porque trabajan para un contratista","Directo, porque su trabajo es parte central de la actividad","Indirecto, porque no son empleados del dueño","Ninguno, son autónomos"],ans:1,exp:"Los tabiqueros hacen el trabajo central (construir) = empleo directo. Ser subcontratados no cambia la categoría."},
+      {q:"La misma constructora compra cemento a una fábrica. Los empleados de esa fábrica son...",opts:["Empleos directos del proyecto","Empleos indirectos generados por la construcción","No cuentan como empleo relacionado","Empleos directos de la constructora"],ans:1,exp:"La fábrica existe independientemente — pero el pedido la activa = empleo indirecto. No los creó el proyecto, los activó."},
+      {q:"¿Qué genera el 'efecto multiplicador' de los empleos directos?",opts:["Más burocracia","Mayor gasto local que activa negocios y crea más empleos","Inflación automática","Solo beneficia a la empresa"],ans:1,exp:"Cuando alguien tiene empleo gasta. Ese gasto activa negocios que necesitan más personal. Un empleo directo puede generar 2-5 indirectos."},
+      {q:"¿Cuál es una diferencia clave entre empleo directo e indirecto?",opts:["Los directos siempre pagan más","Directos: mayor estabilidad y prestaciones; indirectos: mayor flexibilidad","Los indirectos son más importantes","No hay diferencia real"],ans:1,exp:"Los directos ofrecen estabilidad, seguro médico, vacaciones pagadas. Los indirectos tienen más flexibilidad pero mayor incertidumbre financiera."},
+      {q:"Un hospital compra equipos a un proveedor externo. ¿Los empleados del proveedor son...",opts:["Empleo directo del hospital","Empleo indirecto generado por el hospital","Sin relación con el hospital","Empleo directo de salud pública"],ans:1,exp:"No trabajan para el hospital, pero su empresa existe en parte porque el hospital les compra. Son empleo indirecto activado por su operación."}
+    ]
+  },
+  {
+    title:"Impacto positivo y agentes del cambio",
+    content:`
+      <div class="theory-section">
+        <h3>¿Quién genera el mayor impacto?</h3>
+        <p><strong>Gobiernos</strong> (obligación política), <strong>empresas</strong> (naturaleza productiva) y <strong>ONGs</strong> (causas que los otros no atienden). Pero el ciudadano individual también cuenta.</p>
+        <div class="highlight-box"><p>📌 ONU hacia 2030 (reconocido por México): las 3 causas de mayor impacto futuro son educación, salud pública y movilidad social.</p></div>
+      </div>
+      <div class="theory-section">
+        <h3>Cómo aumentar el impacto de tu proyecto</h3>
+        <p><strong>Planea detalladamente</strong> — sin plan, el impacto es accidental.</p>
+        <p><strong>Fija hitos medibles</strong> — "mejorar la comunidad" no es un hito. "Reducir desnutrición en 15% en 6 meses" sí lo es.</p>
+        <p><strong>Comparte iniciativas</strong> — el impacto aislado siempre es menor al colaborativo.</p>
+        <p><strong>Crea y difunde contenidos</strong> — amplificar el impacto es parte del impacto.</p>
+      </div>
+      <div class="theory-section">
+        <h3>El impacto indirecto puede ser mayor que el directo</h3>
+        <p>Un becario que se gradúa, consigue trabajo y funda una empresa que emplea a 10 personas — ese efecto en cadena puede superar el impacto directo del programa de becas.</p>
+        <div class="highlight-box"><p>⚠️ Sesgo común: enfocarse solo en el impacto directo e ignorar efectos secundarios — que a veces son más grandes.</p></div>
+      </div>`,
+    questions:[
+      {q:"Un becario se gradúa, luego funda una empresa que emplea a 10 personas. ¿Cómo se clasifica este efecto?",opts:["Impacto directo del programa de becas","Impacto indirecto del programa de becas","No tiene relación con el programa","Impacto negativo porque no estaba planeado"],ans:1,exp:"No fue diseñado por el programa pero es consecuencia de él. Ese es el poder del impacto indirecto: puede superar al directo."},
+      {q:"'Vamos a mejorar la educación en Mexicali' — ¿qué problema tiene como objetivo de impacto?",opts:["Es demasiado ambicioso","No es medible ni tiene indicadores específicos ni plazo","Es perfecta tal como está","Solo aplica a nivel nacional"],ans:1,exp:"Un objetivo de impacto debe ser medible. ¿Cuánto mejorar? ¿En qué indicador? ¿En qué plazo? Sin eso, es una intención, no un objetivo."},
+      {q:"¿Por qué existen las ONGs junto a gobiernos y empresas?",opts:["Para reemplazar al gobierno","Para atender causas que gobiernos y empresas no alcanzan a satisfacer","Solo para recaudar fondos","No tienen papel real en el impacto"],ans:1,exp:"Los gobiernos tienen limitaciones políticas y las empresas objetivos comerciales. Las ONGs llenan los vacíos: causas sin retorno evidente o políticamente ignoradas."},
+      {q:"¿Cuál de estas acciones es ser 'agente del cambio' individual?",opts:["Quejarse en redes sin actuar","Esperar que el gobierno resuelva todo","Donar tiempo para actividades comunitarias o dar talleres gratuitos","No votar"],ans:2,exp:"Ser agente del cambio requiere acción concreta: tiempo, habilidades o recursos. Las quejas sin acción no generan impacto."},
+      {q:"¿Cuál acción tiene impacto social POSITIVO según los criterios del texto?",opts:["Construir en zona de reserva ecológica","Evadir impuestos justificándolo como protesta","Organizar talleres gratuitos de habilidades digitales en zonas vulnerables","Promover eventos que afecten derechos de otros"],ans:2,exp:"Los talleres cumplen todos los criterios: mejoran condiciones de otros, respetan la ley, se orientan al desarrollo humano y son aceptados por la comunidad."}
+    ]
+  }
+];
+
+let currentModule=0,allQuestions=[],currentQ=0,score=0,mode='full';
+
+function goHome(){showScreen('home')}
+
+function showTheory(idx){
+  currentModule=idx;
+  const m=modules[idx];
+  document.getElementById('theory-title').textContent=m.title;
+  document.getElementById('theory-content').innerHTML=m.content;
+  showScreen('theory');
+}
+
+function startModuleQuiz(){
+  mode='module';
+  allQuestions=modules[currentModule].questions.map(q=>({...q,moduleTitle:modules[currentModule].title}));
+  beginQuiz();
+}
+
+function startFullQuiz(){
+  mode='full';
+  allQuestions=[];
+  modules.forEach(m=>m.questions.forEach(q=>allQuestions.push({...q,moduleTitle:m.title})));
+  allQuestions=shuffle(allQuestions);
+  beginQuiz();
+}
+
+function shuffle(arr){return [...arr].sort(()=>Math.random()-0.5)}
+
+function beginQuiz(){currentQ=0;score=0;showScreen('quiz');renderQuestion()}
+
+function renderQuestion(){
+  const q=allQuestions[currentQ];
+  document.getElementById('quiz-topic').textContent=q.moduleTitle;
+  document.getElementById('quiz-score-display').textContent=`${score} correctas`;
+  document.getElementById('q-num').textContent=`Pregunta ${currentQ+1} de ${allQuestions.length}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('progress-fill').style.width=`${(currentQ/allQuestions.length)*100}%`;
+  const grid=document.getElementById('options-grid');
+  grid.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.textContent=opt;
+    btn.onclick=()=>answer(i);
+    grid.appendChild(btn);
+  });
+}
+
+function answer(idx){
+  const q=allQuestions[currentQ];
+  const btns=document.querySelectorAll('.option-btn');
+  btns.forEach(b=>b.disabled=true);
+  const correct=idx===q.ans;
+  btns[idx].classList.add(correct?'correct':'wrong');
+  if(!correct) btns[q.ans].classList.add('correct');
+  if(correct) score++;
+  showFeedback(correct,q.exp);
+}
+
+function showFeedback(correct,explain){
+  const overlay=document.getElementById('feedback');
+  document.getElementById('feedback-img').src=BEAR;
+  document.getElementById('feedback-text').textContent=correct?'¡ANDI VRG ALGO BIEN!':'¿QUÉ PDJO ALGO BIEN?';
+  document.getElementById('feedback-text').className='feedback-text '+(correct?'good':'bad');
+  document.getElementById('feedback-explain').textContent=explain;
+  overlay.classList.add('show');
+}
+
+function nextQuestion(){
+  document.getElementById('feedback').classList.remove('show');
+  currentQ++;
+  if(currentQ>=allQuestions.length) showResults();
+  else renderQuestion();
+}
+
+function showResults(){
+  showScreen('results');
+  const pct=Math.round((score/allQuestions.length)*100);
+  document.getElementById('score-big').textContent=`${score}/${allQuestions.length}`;
+  if(pct>=80){
+    document.getElementById('result-emoji').textContent='🐻';
+    document.getElementById('result-title').textContent='¡Andi vrg, algo bien!';
+    document.getElementById('result-sub').textContent='Dominas el impacto social. El oso te aprueba.';
+  } else if(pct>=60){
+    document.getElementById('result-emoji').textContent='📚';
+    document.getElementById('result-title').textContent='Casi, vrg';
+    document.getElementById('result-sub').textContent='Ya mero. Repasa los módulos flojos y reinténtalo.';
+  } else {
+    document.getElementById('result-emoji').textContent='😤';
+    document.getElementById('result-title').textContent='¿Qué pdjo algo bien?';
+    document.getElementById('result-sub').textContent='Regresa a la teoría. Cada módulo tiene sus fundamentos.';
+  }
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
